@@ -8,4 +8,6 @@ class SaleReport(models.Model):
     _name = "sale.report"
     _inherit = ["sale.report", "product.cost.security.mixin"]
 
-    margin = fields.Float(groups="product_cost_security.group_product_cost")
+    margin = fields.Monetary(groups="product_cost_security.group_product_cost")
+    margin_percent = fields.Float(groups="product_cost_security.group_product_cost")
+    purchase_price = fields.Monetary(groups="product_cost_security.group_product_cost")

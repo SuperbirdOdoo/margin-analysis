@@ -9,10 +9,13 @@ from odoo.addons.sale.tests.common import SaleCommon
 
 
 class SomethingCase(SaleCommon):
+    _test_user_groups = None  # Each case switches to its own salesperson.
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.product.standard_price = 10
+        cls.empty_order = cls._create_so(order_line=[])
         cls.salesperson_edit = new_test_user(
             cls.env,
             name="Salesperson PC Edit",
@@ -50,9 +53,8 @@ class SomethingCase(SaleCommon):
                 line_f.purchase_price = 15
                 self.assertEqual(line_f.margin, 5)
                 self.assertEqual(line_f.margin_percent, 0.25)
-            # View contains margin fields, which are computed and readonly upstream
-            self.assertEqual(order_f.margin, 5)
-            self.assertEqual(order_f.margin_percent, 0.25)
+        self.assertEqual(so.margin, 5)
+        self.assertEqual(so.margin_percent, 0.25)
         # Can read those fields trough the API
         so.read(["margin", "margin_percent"])
         so.order_line.read(["purchase_price", "margin", "margin_percent"])
@@ -72,9 +74,8 @@ class SomethingCase(SaleCommon):
                 # Editor cannot change purchase price
                 with self.assertRaises(AssertionError):
                     line_f.purchase_price = 10
-            # View contains margin fields, which are computed and readonly upstream
-            self.assertEqual(order_f.margin, 10)
-            self.assertEqual(order_f.margin_percent, 0.5)
+        self.assertEqual(so.margin, 10)
+        self.assertEqual(so.margin_percent, 0.5)
         # Can read those fields trough the API
         so.read(["margin", "margin_percent"])
         so.order_line.read(["purchase_price", "margin", "margin_percent"])
@@ -85,15 +86,13 @@ class SomethingCase(SaleCommon):
         self.empty_order.user_id = self.salesperson_none
         so = self.empty_order.with_user(self.salesperson_none)
         with Form(so) as order_f:
-            # View doesn't contain margin fields
-            self.assertRaises(AssertionError, hasattr, order_f, "margin")
-            self.assertRaises(AssertionError, hasattr, order_f, "margin_percent")
             # Lines don't contain margin fields
             with order_f.order_line.new() as line_f:
                 line_f.product_id = self.product
                 self.assertRaises(AssertionError, hasattr, line_f, "purchase_price")
                 self.assertRaises(AssertionError, hasattr, line_f, "margin")
                 self.assertRaises(AssertionError, hasattr, line_f, "margin_percent")
+            self.assertNotIn("Margin", str(order_f.extra_total_fields))
         # This user cannot read those fields trough the API
         self.assertRaises(AccessError, so.read, ["margin"])
         self.assertRaises(AccessError, so.read, ["margin_percent"])

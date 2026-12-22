@@ -7,15 +7,17 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale_margin.sale_margin_sale_order" />
         <field name="arch" type="xml">
-            <xpath expr="//label[@for='margin']/.." position="attributes">
+            <xpath expr="//field[@name='order_line']/list/column[@name='price_unit']/field[@name='margin']" position="attributes">
                 <attribute
                     name="groups"
                 >product_cost_security.group_product_cost</attribute>
+                <attribute name="readonly" add="not user_can_update_cost" separator=" or "/>
             </xpath>
-            <xpath expr="//field[@name='margin'][last()]" position="attributes">
+            <xpath expr="//field[@name='order_line']/list/column[@name='price_unit']/field[@name='margin_percent']" position="attributes">
                 <attribute
                     name="groups"
                 >product_cost_security.group_product_cost</attribute>
+                <attribute name="readonly" add="not user_can_update_cost" separator=" or "/>
             </xpath>
         </field>
     </record>
